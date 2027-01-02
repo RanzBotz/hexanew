@@ -1288,12 +1288,18 @@
         }
 
         function buildSupabaseHeaders() {
-            return {
-                'apikey': supabaseConfig.anonKey,
-                'Authorization': `Bearer ${supabaseConfig.anonKey}`,
+            const key = String(supabaseConfig.anonKey || '').trim();
+            const headers = {
+                'apikey': key,
                 'Content-Type': 'application/json',
                 'Prefer': 'return=representation'
             };
+            // Key legacy (eyJ...) membutuhkan header Authorization Bearer,
+            // sedangkan key baru (sb_publishable_...) cukup memakai header apikey.
+            if (key.startsWith('eyJ')) {
+                headers['Authorization'] = `Bearer ${key}`;
+            }
+            return headers;
         }
 
         function getSupabaseRestUrl(querySuffix = '') {
@@ -1325,7 +1331,8 @@
                     headers: buildSupabaseHeaders()
                 });
                 if (!res.ok) {
-                    throw new Error(`HTTP ${res.status}`);
+                    const errBody = await res.text().catch(() => '');
+                    throw new Error(`HTTP ${res.status} ${errBody.slice(0, 100)}`);
                 }
                 const rows = await res.json();
                 if (Array.isArray(rows)) {
@@ -1346,7 +1353,7 @@
                 useCloudSync = false;
                 setSyncIndicator('error');
                 if (!silent) {
-                    showToast('Gagal ambil data Supabase. Memakai data lokal.');
+                    showToast(`Gagal Supabase: ${err.message || 'Cek URL/Key/RLS'}`);
                 }
                 return false;
             }
