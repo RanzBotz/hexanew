@@ -1247,30 +1247,7 @@
             showToast(`${removedIds.length} pesanan selesai/batal dihapus`);
         }
 
-        async function initCloudSync() {
-            orders = loadOrdersLocal();
-            updateOrderBadge();
-            setSyncIndicator('local');
-
-            try {
-                const rawCfg = localStorage.getItem(SB_CONFIG_KEY);
-                if (rawCfg) {
-                    const parsedCfg = JSON.parse(rawCfg);
-                    if (parsedCfg && parsedCfg.url && parsedCfg.anonKey) {
-                        supabaseConfig = {
-                            url: String(parsedCfg.url).trim(),
-                            anonKey: String(parsedCfg.anonKey).trim()
-                        };
-                        const connected = await fetchOrdersFromSupabase(true);
-                        if (connected) {
-                            startSupabasePolling();
-                        }
-                    }
-                }
-            } catch (e) {
-                setSyncIndicator('local');
-            }
-        }
+        async function initCloudSync() { orders = loadOrdersLocal(); updateOrderBadge(); setSyncIndicator('local'); try { const DEFAULT_SUPABASE_URL = 'https://mcphvisdicedodzyakml.supabase.co'; const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_vFBi2BbyrIM1fEbkYs5xZg_RdH03AW1'; const rawCfg = localStorage.getItem(SB_CONFIG_KEY); if (rawCfg) { const parsedCfg = JSON.parse(rawCfg); if (parsedCfg && parsedCfg.url && parsedCfg.anonKey) { supabaseConfig = { url: String(parsedCfg.url).trim(), anonKey: String(parsedCfg.anonKey).trim() }; } } else if (DEFAULT_SUPABASE_URL && DEFAULT_SUPABASE_ANON_KEY) { supabaseConfig = { url: DEFAULT_SUPABASE_URL, anonKey: DEFAULT_SUPABASE_ANON_KEY }; } if (supabaseConfig.url && supabaseConfig.anonKey) { const connected = await fetchOrdersFromSupabase(true); if (connected) { startSupabasePolling(); } } } catch (e) { setSyncIndicator('local'); } }
 
         function toggleSupabaseConfig(forceState) {
             const panel = document.getElementById('supabase-config-panel');
